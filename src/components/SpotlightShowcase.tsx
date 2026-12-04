@@ -1,14 +1,11 @@
-import React, { useState } from 'react';
-import { ArrowLeft, ChevronLeft, ChevronRight, Heart, Search, Share2, X } from 'lucide-react';
-import { Dish, MealPeriod } from '../types/menu';
+import React, { useEffect, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import { ArrowLeft, ChevronLeft, ChevronRight, Heart, Share2, Sparkles } from 'lucide-react';
+import { Dish } from '../types/menu';
 import { DishPlateImage } from './DishPlateImage';
 
 interface SpotlightShowcaseProps {
   featuredDishes: Dish[];
-  searchQuery: string;
-  onSearchChange: (q: string) => void;
-  mealPeriod: MealPeriod;
-  onMealPeriodChange: (period: MealPeriod) => void;
   favorites: string[];
   onToggleFavorite: (dishId: string) => void;
   onOpenDish: (dish: Dish) => void;
@@ -16,19 +13,8 @@ interface SpotlightShowcaseProps {
   onShareDish: (dish: Dish) => void;
 }
 
-const MEAL_PERIOD_OPTIONS: { id: MealPeriod; label: string }[] = [
-  { id: 'all', label: 'الكل' },
-  { id: 'breakfast', label: 'الفطور' },
-  { id: 'main', label: 'الغداء والعشاء' },
-  { id: 'sweets_drinks', label: 'حلويات ومشروبات' }
-];
-
 export const SpotlightShowcase: React.FC<SpotlightShowcaseProps> = ({
   featuredDishes,
-  searchQuery,
-  onSearchChange,
-  mealPeriod,
-  onMealPeriodChange,
   favorites,
   onToggleFavorite,
   onOpenDish,
@@ -36,15 +22,36 @@ export const SpotlightShowcase: React.FC<SpotlightShowcaseProps> = ({
   onShareDish
 }) => {
   const [activeIndex, setActiveIndex] = useState(0);
+  const [direction, setDirection] = useState<1 | -1>(1);
   const [selectedAddons, setSelectedAddons] = useState<string[]>([]);
+  const [paused, setPaused] = useState(false);
 
   const safeList = featuredDishes.length > 0 ? featuredDishes : [];
-  const current = safeList[activeIndex % Math.max(safeList.length, 1)];
+  const safeIndex = activeIndex % Math.max(safeList.length, 1);
+  const current = safeList[safeIndex];
 
-  const handleStep = (delta: number) => {
+  // Smooth automatic carousel rotation every 4.5 seconds (pauses during interaction)
+  useEffect(() => {
+    if (safeList.length <= 1 || paused) return;
+    const timer = window.setInterval(() => {
+      setDirection(1);
+      setSelectedAddons([]);
+      setActiveIndex((prev) => (prev + 1) % safeList.length);
+    }, 4500);
+    return () => window.clearInterval(timer);
+  }, [safeList.length, paused]);
+
+  const handleStep = (delta: 1 | -1) => {
     if (!safeList.length) return;
+    setDirection(delta);
     setSelectedAddons([]);
     setActiveIndex((prev) => (prev + delta + safeList.length) % safeList.length);
+  };
+
+  const handleSelectDot = (idx: number) => {
+    setDirection(idx >= safeIndex ? 1 : -1);
+    setSelectedAddons([]);
+    setActiveIndex(idx);
   };
 
   const toggleAddon = (id: string) => {
@@ -62,121 +69,107 @@ export const SpotlightShowcase: React.FC<SpotlightShowcaseProps> = ({
   const finalPrice = current.price + addonsTotal;
 
   return (
-    <section className="px-4 pt-1 pb-2 space-y-4">
-      {/* Compact Screen-1 Editorial Title + Search + Period Pills */}
-      <div className="space-y-3">
-        <div className="flex items-end justify-between gap-3">
-          <div>
-            <p className="text-xs font-semibold text-slate-400">اليوم في ديوان</p>
-            <h1 className="text-2xl font-extrabold text-[#14171A] leading-tight">
-              {current.nameAr}
-            </h1>
-          </div>
-          <div className="flex items-center gap-1 shrink-0">
-            <button
-              type="button"
-              onClick={() => handleStep(-1)}
-              aria-label="الطبق السابق"
-              className="w-8 h-8 rounded-full bg-white border border-slate-900/[0.06] flex items-center justify-center text-slate-600 shadow-xs cursor-pointer"
-            >
-              <ChevronRight className="w-4 h-4" />
-            </button>
-            <button
-              type="button"
-              onClick={() => handleStep(1)}
-              aria-label="الطبق التالي"
-              className="w-8 h-8 rounded-full bg-white border border-slate-900/[0.06] flex items-center justify-center text-slate-600 shadow-xs cursor-pointer"
-            >
-              <ChevronLeft className="w-4 h-4" />
-            </button>
+    <section
+      className="px-4 pt-3 pb-2"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onTouchStart={() => setPaused(true)}
+      onTouchEnd={() => setPaused(false)}
+      aria-label="مختارات اليوم في ديوان"
+    >
+      {/* Clean Dedicated Spotlight Header — Zero Overlap with Search */}
+      <div className="flex items-center justify-between gap-3 mb-3">
+        <div className="flex items-center gap-2 min-w-0">
+          <span className="w-7 h-7 rounded-xl bg-[#2F8A16]/10 text-[#2F8A16] flex items-center justify-center shrink-0">
+            <Sparkles className="w-3.5 h-3.5" />
+          </span>
+          <div className="min-w-0">
+            <p className="text-[11px] font-bold text-slate-400 leading-none mb-1">
+              اليوم في ديوان
+            </p>
+            <h2 className="text-base font-extrabold text-[#14171A] leading-tight truncate">
+              مختارات الشيف
+            </h2>
           </div>
         </div>
 
-        {/* Compact App Search */}
-        <div className="relative">
-          <Search className="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-          <input
-            type="search"
-            value={searchQuery}
-            onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="ابحث عن طبق..."
-            aria-label="ابحث في المنيو"
-            className="w-full h-10 pr-10 pl-9 rounded-2xl bg-white border border-slate-900/[0.06] text-xs font-medium text-[#14171A] placeholder:text-slate-400 shadow-[0_4px_14px_rgba(15,23,42,0.03)] focus:outline-none focus:border-[#2F8A16]"
-          />
-          {searchQuery && (
-            <button
-              type="button"
-              onClick={() => onSearchChange('')}
-              aria-label="مسح البحث"
-              className="w-7 h-7 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-700 absolute left-1.5 top-1/2 -translate-y-1/2 cursor-pointer"
-            >
-              <X className="w-3.5 h-3.5" />
-            </button>
-          )}
-        </div>
-
-        {/* Period Switcher */}
-        <div
-          className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"
-          role="group"
-          aria-label="فترة الوجبة"
-        >
-          {MEAL_PERIOD_OPTIONS.map((opt) => {
-            const active = mealPeriod === opt.id;
-            return (
-              <button
-                key={opt.id}
-                type="button"
-                onClick={() => onMealPeriodChange(opt.id)}
-                className={`whitespace-nowrap shrink-0 px-3.5 py-1.5 rounded-full text-[11px] font-bold transition-all cursor-pointer ${
-                  active
-                    ? 'bg-[#14171A] text-white shadow-xs'
-                    : 'bg-white/85 text-slate-500 border border-slate-900/[0.05]'
-                }`}
-              >
-                {opt.label}
-              </button>
-            );
-          })}
+        <div className="flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            onClick={() => handleStep(-1)}
+            aria-label="الطبق السابق"
+            className="w-8 h-8 rounded-full bg-white border border-slate-900/[0.06] flex items-center justify-center text-slate-600 shadow-xs hover:text-[#14171A] active:scale-95 transition-all cursor-pointer"
+          >
+            <ChevronRight className="w-4 h-4" />
+          </button>
+          <button
+            type="button"
+            onClick={() => handleStep(1)}
+            aria-label="الطبق التالي"
+            className="w-8 h-8 rounded-full bg-white border border-slate-900/[0.06] flex items-center justify-center text-slate-600 shadow-xs hover:text-[#14171A] active:scale-95 transition-all cursor-pointer"
+          >
+            <ChevronLeft className="w-4 h-4" />
+          </button>
         </div>
       </div>
 
-      {/* Screen-1 Floating Spotlight Card: Circular Plate Breaks Outside Card Left Edge */}
+      {/* Floating Spotlight Card with Animated Transitions & Protruding Plate */}
       <div className="pl-5 pt-1">
-        <div className="relative overflow-visible bg-white rounded-[28px] p-4 shadow-[0_16px_40px_rgba(15,23,42,0.06)] border border-slate-900/[0.05]">
-          <div
-            onClick={() => onOpenDish(current)}
-            className="flex items-center justify-between gap-2 cursor-pointer group"
-          >
-            <div className="min-w-0 flex-1 space-y-1.5 pl-2">
-              <p className="text-xs font-semibold text-slate-400 truncate" dir="ltr">
-                {current.nameEn}
-              </p>
-              <div className="flex items-baseline gap-1">
-                <span className="tabular-nums text-2xl font-extrabold text-[#14171A]">
-                  {finalPrice.toLocaleString('en-US')}
-                </span>
-                <span className="text-[11px] font-bold text-slate-500">د.ع</span>
+        <div className="relative overflow-visible bg-white rounded-[28px] p-4 shadow-[0_18px_42px_rgba(15,23,42,0.07)] border border-slate-900/[0.05]">
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={current.id}
+              initial={{ opacity: 0, x: direction > 0 ? -18 : 18 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: direction > 0 ? 18 : -18 }}
+              transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
+              onClick={() => onOpenDish(current)}
+              className="flex items-center justify-between gap-2 cursor-pointer group"
+            >
+              <div className="min-w-0 flex-1 space-y-1.5 pl-2">
+                <h3 className="text-lg font-extrabold text-[#14171A] leading-snug line-clamp-2 group-hover:text-[#2F8A16] transition-colors">
+                  {current.nameAr}
+                </h3>
+                <p className="font-editorial text-[11px] text-slate-400 italic truncate" dir="ltr">
+                  {current.nameEn}
+                </p>
+                <div className="flex items-baseline gap-1 pt-0.5">
+                  <span className="tabular-nums text-2xl font-extrabold text-[#14171A]">
+                    {finalPrice.toLocaleString('en-US')}
+                  </span>
+                  <span className="text-[11px] font-bold text-slate-500">د.ع</span>
+                </div>
+                <p className="text-[11px] text-slate-400 tabular-nums">
+                  {current.portion} · {current.calories} سعرة
+                </p>
               </div>
-              <p className="text-[11px] text-slate-400 tabular-nums">
-                {current.portion} · {current.calories} سعرة
-              </p>
-            </div>
 
-            {/* Dish Plate Protruding Outside the Card Left/End Boundary */}
-            <div className="-ml-9 w-36 h-36 rounded-full p-1 bg-white shadow-[0_18px_38px_rgba(15,23,42,0.18)] ring-1 ring-slate-900/[0.06] group-hover:scale-[1.03] transition-transform duration-300 shrink-0">
-              <DishPlateImage
-                src={current.image}
-                alt={current.nameAr}
-                eager
-                className="w-full h-full rounded-full"
-              />
-            </div>
-          </div>
+              {/* Dish Plate Protruding Cleanly Outside Card Edge with Gentle Motion */}
+              <motion.div
+                initial={{ scale: 0.86, rotate: direction > 0 ? -18 : 18 }}
+                animate={{
+                  scale: [1, 1.04, 1],
+                  rotate: [0, 8, 0]
+                }}
+                transition={{
+                  scale: { duration: 4.5, repeat: Infinity, ease: 'easeInOut' },
+                  rotate: { duration: 5.5, repeat: Infinity, ease: 'easeInOut' }
+                }}
+                className="-ml-9 w-36 h-36 rounded-full p-1 bg-white shadow-[0_18px_38px_rgba(15,23,42,0.18)] ring-1 ring-slate-900/[0.06] shrink-0"
+              >
+                <DishPlateImage
+                  src={current.image}
+                  alt={current.nameAr}
+                  eager
+                  className="w-full h-full rounded-full"
+                />
+              </motion.div>
+            </motion.div>
+          </AnimatePresence>
 
-          {/* Mini Sauce Cards Overlapping Card Bottom Edge (Screen 1 Homage) */}
+          {/* Mini Sauce Cards Overlapping Card Bottom Edge */}
           {current.addons && current.addons.length > 0 && (
-            <div className="mt-3 grid grid-cols-3 gap-2 -mb-6 relative z-10">
+            <div className="mt-3.5 grid grid-cols-3 gap-2 -mb-6 relative z-10">
               {current.addons.slice(0, 3).map((addon) => {
                 const isSelected = selectedAddons.includes(addon.id);
                 return (
@@ -210,7 +203,7 @@ export const SpotlightShowcase: React.FC<SpotlightShowcaseProps> = ({
           )}
         </div>
 
-        {/* Bottom Actions Row Under Card (Matches Screen 1 Footer Bar of Spotlight) */}
+        {/* Bottom Actions + Carousel Progress Dots */}
         <div
           className={`flex items-center justify-between gap-2.5 ${
             current.addons && current.addons.length > 0 ? 'mt-9' : 'mt-3.5'
@@ -252,6 +245,23 @@ export const SpotlightShowcase: React.FC<SpotlightShowcaseProps> = ({
             <ArrowLeft className="w-4 h-4" />
           </button>
         </div>
+
+        {/* Slide Indicator Dots */}
+        {safeList.length > 1 && (
+          <div className="flex items-center justify-center gap-1.5 pt-3">
+            {safeList.map((item, idx) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => handleSelectDot(idx)}
+                aria-label={`عرض ${item.nameAr}`}
+                className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
+                  idx === safeIndex ? 'w-5 bg-[#2F8A16]' : 'w-1.5 bg-slate-300 hover:bg-slate-400'
+                }`}
+              />
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );

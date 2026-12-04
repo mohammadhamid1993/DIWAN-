@@ -1,10 +1,13 @@
 import React from 'react';
+import { motion } from 'motion/react';
 import { Heart, Minus, Plus } from 'lucide-react';
+import { useViewportCardFocus } from '../hooks/useViewportFocusedDish';
 import { Dish } from '../types/menu';
 import { DishPlateImage } from './DishPlateImage';
 
 interface DishCardProps {
   dish: Dish;
+  orderIndex?: number;
   isSelected?: boolean;
   isFavorite: boolean;
   cartQty: number;
@@ -16,6 +19,7 @@ interface DishCardProps {
 
 export const DishCard: React.FC<DishCardProps> = ({
   dish,
+  orderIndex = 0,
   isSelected = false,
   isFavorite,
   cartQty,
@@ -24,10 +28,13 @@ export const DishCard: React.FC<DishCardProps> = ({
   onAdd,
   onDecrement
 }) => {
-  const highlightBorder = isSelected || dish.featured;
+  const { setCardRef, isCenteredInView } = useViewportCardFocus(dish.id, orderIndex);
+  const isActive = isSelected || isCenteredInView;
+  const highlightBorder = isActive || dish.featured;
 
   return (
-    <article
+    <motion.article
+      ref={setCardRef}
       onClick={() => onOpen(dish)}
       onKeyDown={(e) => {
         if (e.key === 'Enter' || e.key === ' ') {
@@ -38,15 +45,37 @@ export const DishCard: React.FC<DishCardProps> = ({
       tabIndex={0}
       role="button"
       aria-label={`${dish.nameAr} — ${dish.price.toLocaleString('en-US')} د.ع`}
-      className={`group relative overflow-visible flex flex-col justify-between bg-white rounded-[24px] p-3.5 pb-5 min-h-[172px] transition-all duration-200 cursor-pointer active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-[#2F8A16] ${
-        highlightBorder
-          ? 'ring-2 ring-[#E11D48] shadow-[0_12px_28px_rgba(225,29,72,0.09)]'
+      animate={
+        isActive
+          ? {
+              scale: 1.035,
+              y: -4
+            }
+          : {
+              scale: 1,
+              y: 0
+            }
+      }
+      transition={{
+        type: 'spring',
+        stiffness: 280,
+        damping: 22
+      }}
+      className={`group relative overflow-visible flex flex-col justify-between bg-white rounded-[24px] p-3.5 pb-5 min-h-[172px] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#2F8A16] ${
+        isActive
+          ? 'z-20 ring-2 ring-[#E11D48] shadow-[0_20px_42px_rgba(225,29,72,0.14)]'
+          : highlightBorder
+          ? 'z-10 ring-2 ring-[#E11D48]/65 shadow-[0_12px_28px_rgba(225,29,72,0.08)]'
           : 'border border-slate-900/[0.05] shadow-[0_10px_26px_rgba(15,23,42,0.045)]'
       }`}
     >
       {/* Top-left floating badge (Screen 3 rose circle) or favorite heart */}
       <div className="flex items-start justify-between gap-1.5">
-        <h3 className="text-[13px] font-extrabold text-[#14171A] leading-snug line-clamp-2 flex-1 group-hover:text-[#2F8A16] transition-colors">
+        <h3
+          className={`text-[13px] font-extrabold leading-snug line-clamp-2 flex-1 transition-colors ${
+            isActive ? 'text-[#E11D48]' : 'text-[#14171A] group-hover:text-[#2F8A16]'
+          }`}
+        >
           {dish.nameAr}
         </h3>
 
@@ -123,14 +152,38 @@ export const DishCard: React.FC<DishCardProps> = ({
         </div>
       </div>
 
-      {/* Circular Dish Plate Overflowing OUTSIDE the Bottom-Left Corner of the Card */}
-      <div className="absolute -left-3 -bottom-4 w-24 h-24 rounded-full p-1 bg-white shadow-[0_14px_28px_rgba(15,23,42,0.18)] ring-1 ring-slate-900/[0.06] group-hover:scale-105 transition-transform duration-300 pointer-events-none">
+      {/* Circular Dish Plate Overflowing OUTSIDE Card + Auto Zoom & Gentle Spin When Focused in Viewport */}
+      <motion.div
+        animate={
+          isActive
+            ? {
+                scale: 1.13,
+                rotate: -14,
+                y: -3
+              }
+            : {
+                scale: 1,
+                rotate: 0,
+                y: 0
+              }
+        }
+        transition={{
+          type: 'spring',
+          stiffness: 240,
+          damping: 18
+        }}
+        className={`absolute -left-3 -bottom-4 w-24 h-24 rounded-full p-1 bg-white ring-1 ring-slate-900/[0.06] pointer-events-none ${
+          isActive
+            ? 'shadow-[0_20px_38px_rgba(15,23,42,0.26)]'
+            : 'shadow-[0_14px_28px_rgba(15,23,42,0.16)]'
+        }`}
+      >
         <DishPlateImage
           src={dish.image}
           alt={dish.nameAr}
           className="w-full h-full rounded-full"
         />
-      </div>
-    </article>
+      </motion.div>
+    </motion.article>
   );
 };

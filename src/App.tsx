@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Heart, WifiOff } from 'lucide-react';
+import { MotionConfig } from 'motion/react';
+import { Heart, Search, WifiOff, X } from 'lucide-react';
 import { AdminModal } from './components/AdminModal';
 import { CartView } from './components/CartView';
 import { CategoryStrip } from './components/CategoryStrip';
@@ -15,6 +16,7 @@ import {
   DIWAN_RESTAURANT_DEFAULT
 } from './data/diwanMenu';
 import { useOnlineStatus } from './hooks/useOnlineStatus';
+import { ViewportFocusProvider } from './hooks/useViewportFocusedDish';
 import {
   applyUpdatedCatalogToSmartCache,
   loadCachedCatalog,
@@ -328,9 +330,11 @@ export default function App() {
     selectedCategoryId === 'all' && !searchQuery.trim();
 
   return (
-    <div className="min-h-dvh bg-[#E8EBF0]">
-      {/* Native Mobile-First App Shell (Zero Website Chrome / Zero Footer) */}
-      <div className="max-w-[480px] mx-auto min-h-dvh bg-[#F4F5F7] shadow-[0_0_50px_rgba(15,23,42,0.08)] flex flex-col pb-24 relative overflow-x-clip">
+    <MotionConfig reducedMotion="user">
+      <ViewportFocusProvider>
+        <div className="min-h-dvh bg-[#E8EBF0]">
+          {/* Native Mobile-First App Shell (Zero Website Chrome / Zero Footer) */}
+          <div className="max-w-[480px] mx-auto min-h-dvh bg-[#F4F5F7] shadow-[0_0_50px_rgba(15,23,42,0.08)] flex flex-col pb-24 relative overflow-x-clip">
         <TopBar
           activeTab={activeTab}
           onSelectTab={(tab) => {
@@ -357,6 +361,65 @@ export default function App() {
         <main className="flex-1">
           {activeTab === 'menu' && (
             <>
+              {/* Clean Standalone Search & Meal-Period Controls (Never Overlaps Spotlight) */}
+              <section className="px-4 pt-1 pb-1 space-y-2.5">
+                <div className="relative">
+                  <Search className="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    type="search"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="ابحث عن طبق أو مكون..."
+                    aria-label="ابحث في المنيو"
+                    className="w-full h-11 pr-10 pl-9 rounded-2xl bg-white border border-slate-900/[0.06] text-xs font-semibold text-[#14171A] placeholder:text-slate-400 shadow-[0_4px_14px_rgba(15,23,42,0.03)] focus:outline-none focus:border-[#2F8A16]"
+                  />
+                  {searchQuery && (
+                    <button
+                      type="button"
+                      onClick={() => setSearchQuery('')}
+                      aria-label="مسح البحث"
+                      className="w-7 h-7 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-700 absolute left-2 top-1/2 -translate-y-1/2 cursor-pointer"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </div>
+
+                <div
+                  className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"
+                  role="group"
+                  aria-label="فترة الوجبة"
+                >
+                  {(
+                    [
+                      { id: 'all', label: 'الكل' },
+                      { id: 'breakfast', label: 'الفطور' },
+                      { id: 'main', label: 'الغداء والعشاء' },
+                      { id: 'sweets_drinks', label: 'حلويات ومشروبات' }
+                    ] as const
+                  ).map((opt) => {
+                    const active = mealPeriod === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => {
+                          setMealPeriod(opt.id);
+                          setSelectedCategoryId('all');
+                        }}
+                        className={`whitespace-nowrap shrink-0 px-3.5 py-1.5 rounded-full text-[11px] font-bold transition-all cursor-pointer ${
+                          active
+                            ? 'bg-[#14171A] text-white shadow-xs'
+                            : 'bg-white/90 text-slate-500 border border-slate-900/[0.05]'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </section>
+
               {/* Upfront Categories Strip Immediately Visible to the Viewer */}
               <CategoryStrip
                 sectionRef={categorySectionRef}
@@ -367,22 +430,17 @@ export default function App() {
                 totalCount={periodFilteredTotal}
               />
 
-              {/* Spotlight Featured Dish with Overflowing Plate */}
-              <SpotlightShowcase
-                featuredDishes={featuredDishes}
-                searchQuery={searchQuery}
-                onSearchChange={setSearchQuery}
-                mealPeriod={mealPeriod}
-                onMealPeriodChange={(period) => {
-                  setMealPeriod(period);
-                  setSelectedCategoryId('all');
-                }}
-                favorites={favorites}
-                onToggleFavorite={handleToggleFavorite}
-                onOpenDish={setInspectedDish}
-                onAddToCart={(dish, addons) => handleAddToCart(dish, 1, addons)}
-                onShareDish={handleShareDish}
-              />
+              {/* Auto-Rotating Spotlight Featured Dish (Hidden during active filter/search for instant results) */}
+              {showGroupedSections && (
+                <SpotlightShowcase
+                  featuredDishes={featuredDishes}
+                  favorites={favorites}
+                  onToggleFavorite={handleToggleFavorite}
+                  onOpenDish={setInspectedDish}
+                  onAddToCart={(dish, addons) => handleAddToCart(dish, 1, addons)}
+                  onShareDish={handleShareDish}
+                />
+              )}
 
               {/* 2-Column Mobile Dish Cards with Overflowing Plates */}
               <section className="pt-4 pb-6 space-y-8">
@@ -419,10 +477,11 @@ export default function App() {
                         </div>
 
                         <div className="grid grid-cols-2 gap-x-5 gap-y-7 pl-5 pr-3.5">
-                          {catDishes.map((dish) => (
+                          {catDishes.map((dish, idx) => (
                             <DishCard
                               key={dish.id}
                               dish={dish}
+                              orderIndex={idx}
                               isSelected={inspectedDish?.id === dish.id}
                               isFavorite={favorites.includes(dish.id)}
                               cartQty={getDishCartQty(dish.id)}
@@ -449,10 +508,11 @@ export default function App() {
                       </span>
                     </div>
                     <div className="grid grid-cols-2 gap-x-5 gap-y-7 pl-5 pr-3.5">
-                      {filteredDishes.map((dish) => (
+                      {filteredDishes.map((dish, idx) => (
                         <DishCard
                           key={dish.id}
                           dish={dish}
+                          orderIndex={idx}
                           isSelected={inspectedDish?.id === dish.id}
                           isFavorite={favorites.includes(dish.id)}
                           cartQty={getDishCartQty(dish.id)}
@@ -496,10 +556,11 @@ export default function App() {
                 </div>
               ) : (
                 <div className="grid grid-cols-2 gap-x-5 gap-y-7 pl-5 pr-3.5">
-                  {favoriteDishes.map((dish) => (
+                  {favoriteDishes.map((dish, idx) => (
                     <DishCard
                       key={dish.id}
                       dish={dish}
+                      orderIndex={idx}
                       isSelected={inspectedDish?.id === dish.id}
                       isFavorite={true}
                       cartQty={getDishCartQty(dish.id)}
@@ -613,7 +674,9 @@ export default function App() {
             {toast}
           </div>
         )}
-      </div>
-    </div>
+          </div>
+        </div>
+      </ViewportFocusProvider>
+    </MotionConfig>
   );
 }
