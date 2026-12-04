@@ -1,11 +1,14 @@
-<div align="center">
+# منيو مطعم سفاري | SAFARI الإلكتروني
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+منيو إلكتروني ثابت (Static HTML5 + CSS3 + Vanilla JavaScript) لمطعم **سفاري | SAFARI** يعمل مباشرة دون الحاجة إلى خادم أو قاعدة بيانات.
 
-  <h1>Built with AI Studio</h2>
+## مكونات المشروع
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+- `index.html` + `style.css` + `app.js`: واجهة المنيو للزبائن (عربي RTL بالكامل).
+- `menu.json`: ملف بيانات المنيو (معلومات المطعم، التصنيفات، الوجبات، الأسعار، الأوصاف، والترتيب).
+- `menu-data.js`: نسخة احتياطية مضمّنة تعمل عند فتح الموقع محلياً أو عند تعذر تحميل `menu.json` مؤقتاً.
+- `assets/images/`: صور الأطعمة والمشروبات المحلية.
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+## تعديل المنيو مستقبلاً
 
-</div>
+يمكن تعديل أسماء الوجبات والأسعار والتصنيفات ومعلومات المطعم مباشرة عبر تحديث ملف `menu.json` (والحفاظ على تزامنه مع `menu-data.js` عند الحاجة).

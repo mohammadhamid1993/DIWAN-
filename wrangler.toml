@@ -1,0 +1,26 @@
+name = "diwan-menu-worker"
+main = "worker/src/index.ts"
+compatibility_date = "2026-01-15"
+
+# Serve the built Vite + PWA frontend directly from Cloudflare Workers Assets
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+run_worker_first = ["/api/*"]
+
+# Independent Cloudflare D1 database for DIWAN restaurant
+# Replace database_id with the UUID output by: npx wrangler d1 create diwan-menu-db
+[[d1_databases]]
+binding = "DB"
+database_name = "diwan-menu-db"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+
+# Independent Cloudflare R2 bucket for dish and category images
+# Create via: npx wrangler r2 bucket create diwan-menu-images
+[[r2_buckets]]
+binding = "MEDIA_BUCKET"
+bucket_name = "diwan-menu-images"
+
+# Set ADMIN_PASSCODE safely as a Wrangler secret (never commit it here):
+# npx wrangler secret put ADMIN_PASSCODE

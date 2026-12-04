@@ -1,0 +1,8 @@
+{
+  "name": "مطعم دِيوان",
+  "description": "مطعم لكافة الاكلات الشرقية والغربية ووجبات الفطور والعشاء",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
