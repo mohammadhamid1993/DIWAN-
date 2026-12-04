@@ -80,7 +80,7 @@ export const DishDetailDrawer: React.FC<DishDetailDrawerProps> = ({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-2xl max-h-[92dvh] bg-white rounded-t-[32px] sm:rounded-[32px] shadow-[0_28px_72px_rgba(15,23,42,0.28)] flex flex-col overflow-hidden"
+        className="relative w-full max-w-[480px] max-h-[92dvh] bg-white rounded-t-[32px] sm:rounded-[32px] shadow-[0_28px_72px_rgba(15,23,42,0.28)] flex flex-col overflow-hidden"
       >
         {/* Scrollable Content */}
         <div className="overflow-y-auto flex-1">

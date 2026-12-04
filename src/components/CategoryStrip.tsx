@@ -47,71 +47,85 @@ export const CategoryStrip: React.FC<CategoryStripProps> = ({
   return (
     <section
       ref={sectionRef}
-      className="sticky top-16 z-30 bg-[#F4F5F7]/92 backdrop-blur-md border-y border-slate-900/[0.05] py-3.5"
+      className="pt-2 pb-3"
       aria-label="تصنيفات المطبخ"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-stretch gap-3 overflow-x-auto no-scrollbar pb-0.5">
-          {/* All Categories Button */}
-          <button
-            type="button"
-            onClick={() => onSelectCategory('all')}
-            className="group shrink-0 flex flex-col items-center gap-1.5 min-w-[76px] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#2F8A16] rounded-2xl p-1"
+      <div className="px-4 mb-2 flex items-center justify-between">
+        <h2 className="text-sm font-extrabold text-[#14171A]">التصنيفات</h2>
+        <span className="tabular-nums text-[11px] font-bold text-slate-400">
+          {categories.length} أقسام
+        </span>
+      </div>
+
+      <div className="flex items-start gap-3 overflow-x-auto no-scrollbar px-4 py-1">
+        {/* All Categories Tile */}
+        <button
+          type="button"
+          onClick={() => onSelectCategory('all')}
+          className="group shrink-0 flex flex-col items-center gap-1.5 w-[70px] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#2F8A16] rounded-2xl"
+        >
+          <div
+            className={`w-14 h-14 rounded-[20px] flex items-center justify-center transition-all duration-200 ${
+              selectedCategoryId === 'all'
+                ? 'bg-white text-[#2F8A16] shadow-[0_12px_24px_rgba(47,138,22,0.16)] ring-2 ring-[#2F8A16] -translate-y-0.5'
+                : 'bg-white/85 text-slate-500 shadow-[0_6px_16px_rgba(15,23,42,0.04)] border border-slate-900/[0.05]'
+            }`}
           >
-            <div
-              className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all duration-200 ${
-                selectedCategoryId === 'all'
-                  ? 'bg-white text-[#14171A] shadow-[0_10px_24px_rgba(15,23,42,0.10)] ring-2 ring-[#2F8A16] -translate-y-0.5'
-                  : 'bg-white/75 text-slate-500 border border-slate-900/[0.06] group-hover:bg-white group-hover:text-[#14171A]'
-              }`}
-            >
-              <LayoutGrid className="w-5 h-5" />
-            </div>
-            <span
-              className={`text-xs font-bold whitespace-nowrap ${
-                selectedCategoryId === 'all' ? 'text-[#2F8A16]' : 'text-slate-600'
-              }`}
-            >
-              الكل ({totalCount})
-            </span>
-          </button>
+            <LayoutGrid className="w-5 h-5" />
+          </div>
+          <span
+            className={`text-[11px] font-bold whitespace-nowrap ${
+              selectedCategoryId === 'all' ? 'text-[#2F8A16]' : 'text-slate-600'
+            }`}
+          >
+            الكل ({totalCount})
+          </span>
+        </button>
 
-          {/* 10 Culinary Categories */}
-          {categories.map((cat) => {
-            const IconComponent = CATEGORY_ICONS[cat.id] || UtensilsCrossed;
-            const active = selectedCategoryId === cat.id;
-            const count = countsByCategory[cat.id] || 0;
+        {/* Culinary Category Tiles with Dish Thumbnail Preview */}
+        {categories.map((cat) => {
+          const IconComponent = CATEGORY_ICONS[cat.id] || UtensilsCrossed;
+          const active = selectedCategoryId === cat.id;
+          const count = countsByCategory[cat.id] || 0;
 
-            return (
-              <button
-                key={cat.id}
-                type="button"
-                onClick={() => onSelectCategory(cat.id)}
-                className="group shrink-0 flex flex-col items-center gap-1.5 min-w-[84px] max-w-[126px] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#2F8A16] rounded-2xl p-1"
+          return (
+            <button
+              key={cat.id}
+              type="button"
+              onClick={() => onSelectCategory(cat.id)}
+              className="group shrink-0 flex flex-col items-center gap-1.5 w-[76px] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#E11D48] rounded-2xl"
+            >
+              <div
+                className={`relative w-14 h-14 rounded-[20px] p-1 flex items-center justify-center transition-all duration-200 overflow-hidden ${
+                  active
+                    ? 'bg-white shadow-[0_12px_24px_rgba(225,29,72,0.18)] ring-2 ring-[#E11D48] -translate-y-0.5'
+                    : 'bg-white/90 shadow-[0_6px_16px_rgba(15,23,42,0.04)] border border-slate-900/[0.05]'
+                }`}
               >
-                <div
-                  className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all duration-200 ${
-                    active
-                      ? 'bg-white text-[#14171A] shadow-[0_10px_24px_rgba(15,23,42,0.10)] ring-2 ring-[#E11D48] -translate-y-0.5'
-                      : 'bg-white/75 text-slate-500 border border-slate-900/[0.06] group-hover:bg-white group-hover:text-[#14171A]'
-                  }`}
-                >
-                  <IconComponent className="w-5 h-5" />
-                </div>
-                <span
-                  className={`text-[11px] sm:text-xs font-bold whitespace-nowrap truncate max-w-full ${
-                    active ? 'text-[#E11D48]' : 'text-slate-600'
-                  }`}
-                >
-                  {cat.nameAr}
-                  <span className="tabular-nums text-[10px] font-medium text-slate-400 mr-1">
-                    {count}
-                  </span>
-                </span>
-              </button>
-            );
-          })}
-        </div>
+                {cat.image ? (
+                  <img
+                    src={cat.image}
+                    alt={cat.nameAr}
+                    loading="lazy"
+                    className="w-full h-full rounded-[15px] object-cover"
+                  />
+                ) : (
+                  <IconComponent className={`w-5 h-5 ${active ? 'text-[#E11D48]' : 'text-slate-500'}`} />
+                )}
+              </div>
+              <span
+                className={`text-[11px] font-bold leading-tight text-center line-clamp-1 w-full ${
+                  active ? 'text-[#E11D48]' : 'text-slate-600'
+                }`}
+              >
+                {cat.nameAr}
+              </span>
+              <span className="tabular-nums text-[10px] font-semibold text-slate-400 -mt-1">
+                {count}
+              </span>
+            </button>
+          );
+        })}
       </div>
     </section>
   );

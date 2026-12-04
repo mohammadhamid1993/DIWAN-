@@ -27,7 +27,7 @@ export const PWAInstallPrompt: React.FC = () => {
 
   return (
     <div
-      className="fixed bottom-20 md:bottom-6 left-4 right-4 sm:left-auto sm:right-6 sm:w-[360px] z-40"
+      className="fixed bottom-20 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-[448px] z-40"
       role="region"
       aria-label="تثبيت تطبيق منيو ديوان"
     >

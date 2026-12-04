@@ -112,7 +112,6 @@ export default function App() {
     setDishes(catalog.dishes);
   }, []);
 
-  // Load instantly from IndexedDB on first mount, then run incremental delta sync
   useEffect(() => {
     let active = true;
     (async () => {
@@ -132,7 +131,6 @@ export default function App() {
     };
   }, [applyCatalogState]);
 
-  // Automatically sync incremental updates when connection comes back online
   useEffect(() => {
     if (!isOnline) return;
     let active = true;
@@ -330,317 +328,292 @@ export default function App() {
     selectedCategoryId === 'all' && !searchQuery.trim();
 
   return (
-    <div className="min-h-dvh flex flex-col pb-20 md:pb-0">
-      <TopBar
-        activeTab={activeTab}
-        onSelectTab={(tab) => {
-          setActiveTab(tab);
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }}
-        cartCount={cartCount}
-        favoritesCount={favoriteDishes.length}
-        onScrollToCategories={() => {
-          categorySectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }}
-      />
+    <div className="min-h-dvh bg-[#E8EBF0]">
+      {/* Native Mobile-First App Shell (Zero Website Chrome / Zero Footer) */}
+      <div className="max-w-[480px] mx-auto min-h-dvh bg-[#F4F5F7] shadow-[0_0_50px_rgba(15,23,42,0.08)] flex flex-col pb-24 relative overflow-x-clip">
+        <TopBar
+          activeTab={activeTab}
+          onSelectTab={(tab) => {
+            setActiveTab(tab);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
+          cartCount={cartCount}
+          favoritesCount={favoriteDishes.length}
+          onScrollToCategories={() => {
+            categorySectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }}
+        />
 
-      {!isOnline && (
-        <div
-          role="status"
-          className="bg-[#14171A] text-white text-xs font-bold py-2 px-4 flex items-center justify-center gap-2"
-        >
-          <WifiOff className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-          <span>أنت تتصفح النسخة المحفوظة محلياً دون إنترنت</span>
-        </div>
-      )}
+        {!isOnline && (
+          <div
+            role="status"
+            className="mx-4 mt-1 mb-2 rounded-2xl bg-[#14171A] text-white text-[11px] font-bold py-2 px-3 flex items-center justify-center gap-2"
+          >
+            <WifiOff className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+            <span>الوضع دون إنترنت</span>
+          </div>
+        )}
 
-      <main className="flex-1">
-        {activeTab === 'menu' && (
-          <>
-            <SpotlightShowcase
-              featuredDishes={featuredDishes}
-              searchQuery={searchQuery}
-              onSearchChange={setSearchQuery}
-              mealPeriod={mealPeriod}
-              onMealPeriodChange={(period) => {
-                setMealPeriod(period);
-                setSelectedCategoryId('all');
-              }}
-              favorites={favorites}
-              onToggleFavorite={handleToggleFavorite}
-              onOpenDish={setInspectedDish}
-              onAddToCart={(dish, addons) => handleAddToCart(dish, 1, addons)}
-              onShareDish={handleShareDish}
-            />
+        <main className="flex-1">
+          {activeTab === 'menu' && (
+            <>
+              {/* Upfront Categories Strip Immediately Visible to the Viewer */}
+              <CategoryStrip
+                sectionRef={categorySectionRef}
+                categories={visibleCategories}
+                selectedCategoryId={selectedCategoryId}
+                onSelectCategory={setSelectedCategoryId}
+                countsByCategory={countsByCategory}
+                totalCount={periodFilteredTotal}
+              />
 
-            <CategoryStrip
-              sectionRef={categorySectionRef}
-              categories={visibleCategories}
-              selectedCategoryId={selectedCategoryId}
-              onSelectCategory={setSelectedCategoryId}
-              countsByCategory={countsByCategory}
-              totalCount={periodFilteredTotal}
-            />
+              {/* Spotlight Featured Dish with Overflowing Plate */}
+              <SpotlightShowcase
+                featuredDishes={featuredDishes}
+                searchQuery={searchQuery}
+                onSearchChange={setSearchQuery}
+                mealPeriod={mealPeriod}
+                onMealPeriodChange={(period) => {
+                  setMealPeriod(period);
+                  setSelectedCategoryId('all');
+                }}
+                favorites={favorites}
+                onToggleFavorite={handleToggleFavorite}
+                onOpenDish={setInspectedDish}
+                onAddToCart={(dish, addons) => handleAddToCart(dish, 1, addons)}
+                onShareDish={handleShareDish}
+              />
 
-            {/* Main Menu Grid */}
-            <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-12">
-              {filteredDishes.length === 0 ? (
-                <div className="bg-white rounded-[28px] p-12 text-center border border-slate-900/[0.05] shadow-sm">
-                  <p className="text-base font-bold text-slate-600 mb-4">
-                    لم نعثر على أطباق مطابقة لبحثك.
+              {/* 2-Column Mobile Dish Cards with Overflowing Plates */}
+              <section className="pt-4 pb-6 space-y-8">
+                {filteredDishes.length === 0 ? (
+                  <div className="mx-4 bg-white rounded-[26px] p-10 text-center border border-slate-900/[0.05] shadow-sm">
+                    <p className="text-sm font-bold text-slate-600 mb-4">
+                      لم نعثر على أطباق مطابقة.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSearchQuery('');
+                        setSelectedCategoryId('all');
+                        setMealPeriod('all');
+                      }}
+                      className="px-6 py-2.5 rounded-full bg-[#2F8A16] text-white text-xs font-bold cursor-pointer"
+                    >
+                      عرض الكل
+                    </button>
+                  </div>
+                ) : showGroupedSections ? (
+                  visibleCategories.map((cat) => {
+                    const catDishes = filteredDishes.filter((d) => d.categoryId === cat.id);
+                    if (catDishes.length === 0) return null;
+                    return (
+                      <div key={cat.id} className="space-y-4">
+                        <div className="px-4 flex items-center justify-between gap-2">
+                          <h2 className="text-base font-extrabold text-[#14171A]">
+                            {cat.nameAr}
+                          </h2>
+                          <span className="tabular-nums text-[11px] font-bold text-slate-400">
+                            {catDishes.length} أصناف
+                          </span>
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-x-5 gap-y-7 pl-5 pr-3.5">
+                          {catDishes.map((dish) => (
+                            <DishCard
+                              key={dish.id}
+                              dish={dish}
+                              isSelected={inspectedDish?.id === dish.id}
+                              isFavorite={favorites.includes(dish.id)}
+                              cartQty={getDishCartQty(dish.id)}
+                              onOpen={setInspectedDish}
+                              onToggleFavorite={handleToggleFavorite}
+                              onAdd={(d) => handleAddToCart(d, 1, [])}
+                              onDecrement={handleDecrementDish}
+                            />
+                          ))}
+                        </div>
+                      </div>
+                    );
+                  })
+                ) : (
+                  <div className="space-y-4">
+                    <div className="px-4 flex items-center justify-between">
+                      <h2 className="text-lg font-extrabold text-[#14171A]">
+                        {selectedCategoryId === 'all'
+                          ? 'نتائج البحث'
+                          : getCategoryName(selectedCategoryId)}
+                      </h2>
+                      <span className="tabular-nums text-xs font-bold text-slate-400">
+                        {filteredDishes.length} صنف
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-2 gap-x-5 gap-y-7 pl-5 pr-3.5">
+                      {filteredDishes.map((dish) => (
+                        <DishCard
+                          key={dish.id}
+                          dish={dish}
+                          isSelected={inspectedDish?.id === dish.id}
+                          isFavorite={favorites.includes(dish.id)}
+                          cartQty={getDishCartQty(dish.id)}
+                          onOpen={setInspectedDish}
+                          onToggleFavorite={handleToggleFavorite}
+                          onAdd={(d) => handleAddToCart(d, 1, [])}
+                          onDecrement={handleDecrementDish}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </section>
+            </>
+          )}
+
+          {activeTab === 'favorites' && (
+            <section className="py-4 space-y-5">
+              <div className="px-4 flex items-center justify-between">
+                <h2 className="text-xl font-extrabold text-[#14171A]">المفضلة</h2>
+                <span className="tabular-nums text-xs font-bold text-slate-400">
+                  {favoriteDishes.length} أطباق
+                </span>
+              </div>
+
+              {favoriteDishes.length === 0 ? (
+                <div className="mx-4 bg-white rounded-[28px] p-10 text-center border border-slate-900/[0.05] shadow-sm">
+                  <div className="w-14 h-14 rounded-full bg-rose-50 text-[#E11D48] flex items-center justify-center mx-auto mb-4">
+                    <Heart className="w-6 h-6" />
+                  </div>
+                  <p className="text-sm font-bold text-slate-600 mb-4">
+                    المفضلة فارغة حالياً
                   </p>
                   <button
                     type="button"
-                    onClick={() => {
-                      setSearchQuery('');
-                      setSelectedCategoryId('all');
-                      setMealPeriod('all');
-                    }}
-                    className="px-6 py-2.5 rounded-full bg-[#2F8A16] text-white text-sm font-bold cursor-pointer"
+                    onClick={() => setActiveTab('menu')}
+                    className="px-6 py-2.5 rounded-full bg-[#2F8A16] text-white text-xs font-bold cursor-pointer"
                   >
-                    عرض جميع الأطباق
+                    العودة للمنيو
                   </button>
                 </div>
-              ) : showGroupedSections ? (
-                visibleCategories.map((cat, catIdx) => {
-                  const catDishes = filteredDishes.filter((d) => d.categoryId === cat.id);
-                  if (catDishes.length === 0) return null;
-                  const numLabel = String(catIdx + 1).padStart(2, '0');
-                  return (
-                    <div key={cat.id} className="space-y-5">
-                      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-900/[0.06] pb-3">
-                        <div className="flex items-center gap-3">
-                          {cat.image && (
-                            <img
-                              src={cat.image}
-                              alt={cat.nameAr}
-                              loading="lazy"
-                              className="w-9 h-9 rounded-full object-cover ring-1 ring-slate-900/[0.08] shadow-sm shrink-0"
-                            />
-                          )}
-                          <h2 className="text-xl sm:text-2xl font-extrabold text-[#14171A]">
-                            {numLabel}. {cat.nameAr}
-                          </h2>
-                          <span className="font-editorial text-sm text-slate-400 italic" dir="ltr">
-                            {cat.nameEn}
-                          </span>
-                        </div>
-                        <p className="text-xs text-slate-500">
-                          {cat.subtitle}
-                          <span className="mx-2 text-slate-300" aria-hidden="true">·</span>
-                          <span className="tabular-nums font-bold text-[#14171A]">
-                            {catDishes.length} أطباق
-                          </span>
-                        </p>
-                      </div>
-
-                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
-                        {catDishes.map((dish) => (
-                          <DishCard
-                            key={dish.id}
-                            dish={dish}
-                            isSelected={inspectedDish?.id === dish.id}
-                            isFavorite={favorites.includes(dish.id)}
-                            cartQty={getDishCartQty(dish.id)}
-                            onOpen={setInspectedDish}
-                            onToggleFavorite={handleToggleFavorite}
-                            onAdd={(d) => handleAddToCart(d, 1, [])}
-                            onDecrement={handleDecrementDish}
-                          />
-                        ))}
-                      </div>
-                    </div>
-                  );
-                })
               ) : (
-                <div className="space-y-5">
-                  <div className="flex items-baseline justify-between border-b border-slate-900/[0.06] pb-3">
-                    <h2 className="text-xl sm:text-2xl font-extrabold text-[#14171A]">
-                      {selectedCategoryId === 'all'
-                        ? 'نتائج البحث'
-                        : getCategoryName(selectedCategoryId)}
-                    </h2>
-                    <span className="tabular-nums text-xs font-bold text-slate-500">
-                      {filteredDishes.length} صنف
-                    </span>
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
-                    {filteredDishes.map((dish) => (
-                      <DishCard
-                        key={dish.id}
-                        dish={dish}
-                        isSelected={inspectedDish?.id === dish.id}
-                        isFavorite={favorites.includes(dish.id)}
-                        cartQty={getDishCartQty(dish.id)}
-                        onOpen={setInspectedDish}
-                        onToggleFavorite={handleToggleFavorite}
-                        onAdd={(d) => handleAddToCart(d, 1, [])}
-                        onDecrement={handleDecrementDish}
-                      />
-                    ))}
-                  </div>
+                <div className="grid grid-cols-2 gap-x-5 gap-y-7 pl-5 pr-3.5">
+                  {favoriteDishes.map((dish) => (
+                    <DishCard
+                      key={dish.id}
+                      dish={dish}
+                      isSelected={inspectedDish?.id === dish.id}
+                      isFavorite={true}
+                      cartQty={getDishCartQty(dish.id)}
+                      onOpen={setInspectedDish}
+                      onToggleFavorite={handleToggleFavorite}
+                      onAdd={(d) => handleAddToCart(d, 1, [])}
+                      onDecrement={handleDecrementDish}
+                    />
+                  ))}
                 </div>
               )}
             </section>
-          </>
-        )}
+          )}
 
-        {activeTab === 'favorites' && (
-          <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-            <div className="flex items-baseline justify-between mb-6">
-              <h2 className="text-2xl font-extrabold text-[#14171A]">أطباقي المفضلة</h2>
-              <span className="tabular-nums text-xs font-bold text-slate-500">
-                {favoriteDishes.length} أطباق
-              </span>
-            </div>
+          {activeTab === 'cart' && (
+            <CartView
+              cart={cart}
+              dishes={visibleDishes}
+              restaurant={restaurant}
+              onUpdateQty={(idx, delta) => {
+                setCart((prev) => {
+                  const next = [...prev];
+                  if (!next[idx]) return prev;
+                  const newQty = next[idx].qty + delta;
+                  if (newQty <= 0) next.splice(idx, 1);
+                  else next[idx] = { ...next[idx], qty: newQty };
+                  return next;
+                });
+              }}
+              onRemoveItem={(idx) => {
+                setCart((prev) => prev.filter((_, i) => i !== idx));
+              }}
+              onClearCart={() => setCart([])}
+              onGoToMenu={() => setActiveTab('menu')}
+              onNotify={showToast}
+            />
+          )}
 
-            {favoriteDishes.length === 0 ? (
-              <div className="bg-white rounded-[30px] p-12 text-center border border-slate-900/[0.05] shadow-sm">
-                <div className="w-14 h-14 rounded-full bg-rose-50 text-[#E11D48] flex items-center justify-center mx-auto mb-4">
-                  <Heart className="w-6 h-6" />
-                </div>
-                <p className="text-base font-bold text-slate-600 mb-4">
-                  قائمة المفضلة فارغة حالياً
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('menu')}
-                  className="px-6 py-2.5 rounded-full bg-[#2F8A16] text-white text-sm font-bold cursor-pointer"
-                >
-                  استعراض المنيو
-                </button>
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
-                {favoriteDishes.map((dish) => (
-                  <DishCard
-                    key={dish.id}
-                    dish={dish}
-                    isSelected={inspectedDish?.id === dish.id}
-                    isFavorite={true}
-                    cartQty={getDishCartQty(dish.id)}
-                    onOpen={setInspectedDish}
-                    onToggleFavorite={handleToggleFavorite}
-                    onAdd={(d) => handleAddToCart(d, 1, [])}
-                    onDecrement={handleDecrementDish}
-                  />
-                ))}
-              </div>
-            )}
-          </section>
-        )}
+          {activeTab === 'info' && (
+            <RestaurantInfoView
+              restaurant={restaurant}
+              onOpenAdmin={() => setAdminOpen(true)}
+            />
+          )}
+        </main>
 
-        {activeTab === 'cart' && (
-          <CartView
-            cart={cart}
-            dishes={visibleDishes}
-            restaurant={restaurant}
-            onUpdateQty={(idx, delta) => {
-              setCart((prev) => {
-                const next = [...prev];
-                if (!next[idx]) return prev;
-                const newQty = next[idx].qty + delta;
-                if (newQty <= 0) next.splice(idx, 1);
-                else next[idx] = { ...next[idx], qty: newQty };
-                return next;
-              });
-            }}
-            onRemoveItem={(idx) => {
-              setCart((prev) => prev.filter((_, i) => i !== idx));
-            }}
-            onClearCart={() => setCart([])}
-            onGoToMenu={() => setActiveTab('menu')}
-            onNotify={showToast}
-          />
-        )}
+        {/* Dish Detail Modal / Drawer */}
+        <DishDetailDrawer
+          dish={inspectedDish}
+          categoryName={inspectedDish ? getCategoryName(inspectedDish.categoryId) : ''}
+          relatedDishes={relatedDishes}
+          isFavorite={inspectedDish ? favorites.includes(inspectedDish.id) : false}
+          onClose={() => setInspectedDish(null)}
+          onSelectDish={setInspectedDish}
+          onToggleFavorite={handleToggleFavorite}
+          onAddToCart={handleAddToCart}
+          onShareDish={handleShareDish}
+        />
 
-        {activeTab === 'info' && (
-          <RestaurantInfoView
-            restaurant={restaurant}
-            onOpenAdmin={() => setAdminOpen(true)}
-          />
-        )}
-      </main>
+        {/* Real Database & R2 Management Modal */}
+        <AdminModal
+          open={adminOpen}
+          onClose={() => setAdminOpen(false)}
+          restaurant={restaurant}
+          categories={categories}
+          dishes={dishes}
+          onRestaurantUpdated={(nextRest, version, etag, evictedUrl) =>
+            persistMutation(nextRest, categories, dishes, version, etag, evictedUrl, nextRest.heroImage)
+          }
+          onCategorySaved={(savedCat, version, etag, evictedUrl) => {
+            const exists = categories.some((c) => c.id === savedCat.id);
+            const nextCats = (exists
+              ? categories.map((c) => (c.id === savedCat.id ? savedCat : c))
+              : [...categories, savedCat]
+            ).sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
+            persistMutation(restaurant, nextCats, dishes, version, etag, evictedUrl, savedCat.image);
+          }}
+          onCategoryDeleted={(deletedId, version, etag) => {
+            const oldCat = categories.find((c) => c.id === deletedId);
+            const nextCats = categories.filter((c) => c.id !== deletedId);
+            if (selectedCategoryId === deletedId) setSelectedCategoryId('all');
+            persistMutation(restaurant, nextCats, dishes, version, etag, oldCat?.image);
+          }}
+          onDishSaved={(savedDish, version, etag, evictedUrl) => {
+            const exists = dishes.some((d) => d.id === savedDish.id);
+            const nextDishes = exists
+              ? dishes.map((d) => (d.id === savedDish.id ? savedDish : d))
+              : [savedDish, ...dishes];
+            if (inspectedDish?.id === savedDish.id) setInspectedDish(savedDish);
+            persistMutation(restaurant, categories, nextDishes, version, etag, evictedUrl, savedDish.image);
+          }}
+          onDishDeleted={(deletedId, version, etag) => {
+            const oldDish = dishes.find((d) => d.id === deletedId);
+            const nextDishes = dishes.filter((d) => d.id !== deletedId);
+            if (inspectedDish?.id === deletedId) setInspectedDish(null);
+            persistMutation(restaurant, categories, nextDishes, version, etag, oldDish?.image);
+          }}
+          onNotify={showToast}
+        />
 
-      {/* Quiet Editorial Footer */}
-      <footer className="border-t border-slate-900/[0.06] bg-white/60 py-6 mt-8">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
-          <div>
-            <span className="font-bold text-[#14171A]">{restaurant.nameAr} | {restaurant.nameEn}</span>
-            <span className="mx-2 text-slate-300" aria-hidden="true">·</span>
-            <span>All Day Dining</span>
+        {/* PWA Install Prompt (hidden in standalone mode) */}
+        <PWAInstallPrompt />
+
+        {/* Toast Notification */}
+        {toast && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-full bg-[#14171A] text-white text-xs font-bold shadow-xl whitespace-nowrap"
+          >
+            {toast}
           </div>
-          <div>{restaurant.address}</div>
-        </div>
-      </footer>
-
-      {/* Dish Detail Modal / Drawer */}
-      <DishDetailDrawer
-        dish={inspectedDish}
-        categoryName={inspectedDish ? getCategoryName(inspectedDish.categoryId) : ''}
-        relatedDishes={relatedDishes}
-        isFavorite={inspectedDish ? favorites.includes(inspectedDish.id) : false}
-        onClose={() => setInspectedDish(null)}
-        onSelectDish={setInspectedDish}
-        onToggleFavorite={handleToggleFavorite}
-        onAddToCart={handleAddToCart}
-        onShareDish={handleShareDish}
-      />
-
-      {/* Real Database & R2 Management Modal */}
-      <AdminModal
-        open={adminOpen}
-        onClose={() => setAdminOpen(false)}
-        restaurant={restaurant}
-        categories={categories}
-        dishes={dishes}
-        onRestaurantUpdated={(nextRest, version, etag, evictedUrl) =>
-          persistMutation(nextRest, categories, dishes, version, etag, evictedUrl, nextRest.heroImage)
-        }
-        onCategorySaved={(savedCat, version, etag, evictedUrl) => {
-          const exists = categories.some((c) => c.id === savedCat.id);
-          const nextCats = (exists
-            ? categories.map((c) => (c.id === savedCat.id ? savedCat : c))
-            : [...categories, savedCat]
-          ).sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
-          persistMutation(restaurant, nextCats, dishes, version, etag, evictedUrl, savedCat.image);
-        }}
-        onCategoryDeleted={(deletedId, version, etag) => {
-          const oldCat = categories.find((c) => c.id === deletedId);
-          const nextCats = categories.filter((c) => c.id !== deletedId);
-          if (selectedCategoryId === deletedId) setSelectedCategoryId('all');
-          persistMutation(restaurant, nextCats, dishes, version, etag, oldCat?.image);
-        }}
-        onDishSaved={(savedDish, version, etag, evictedUrl) => {
-          const exists = dishes.some((d) => d.id === savedDish.id);
-          const nextDishes = exists
-            ? dishes.map((d) => (d.id === savedDish.id ? savedDish : d))
-            : [savedDish, ...dishes];
-          if (inspectedDish?.id === savedDish.id) setInspectedDish(savedDish);
-          persistMutation(restaurant, categories, nextDishes, version, etag, evictedUrl, savedDish.image);
-        }}
-        onDishDeleted={(deletedId, version, etag) => {
-          const oldDish = dishes.find((d) => d.id === deletedId);
-          const nextDishes = dishes.filter((d) => d.id !== deletedId);
-          if (inspectedDish?.id === deletedId) setInspectedDish(null);
-          persistMutation(restaurant, categories, nextDishes, version, etag, oldDish?.image);
-        }}
-        onNotify={showToast}
-      />
-
-      {/* PWA Install Prompt (automatically hidden when running in standalone mode) */}
-      <PWAInstallPrompt />
-
-      {/* Toast Notification */}
-      {toast && (
-        <div
-          role="status"
-          aria-live="polite"
-          className="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-full bg-[#14171A] text-white text-xs sm:text-sm font-bold shadow-xl whitespace-nowrap"
-        >
-          {toast}
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 }

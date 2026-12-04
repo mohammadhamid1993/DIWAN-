@@ -151,19 +151,19 @@ export const CartView: React.FC<CartViewProps> = ({
 
   if (resolvedItems.length === 0) {
     return (
-      <section className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="bg-white rounded-[30px] p-10 text-center shadow-[0_14px_36px_rgba(15,23,42,0.05)] border border-slate-900/[0.05]">
+      <section className="px-4 py-10">
+        <div className="bg-white rounded-[28px] p-8 text-center shadow-[0_14px_36px_rgba(15,23,42,0.05)] border border-slate-900/[0.05]">
           <div className="w-16 h-16 rounded-full bg-[#F4F5F7] text-slate-400 flex items-center justify-center mx-auto mb-4">
             <ShoppingBag className="w-7 h-7" />
           </div>
-          <h2 className="text-xl font-extrabold text-[#14171A] mb-2">سلة الطلب فارغة حالياً</h2>
-          <p className="text-sm text-slate-500 mb-6">
-            استعرض أطباق ديوان الشرقية والعالمية وأضف وجباتك المفضلة لإتمام الطلب.
+          <h2 className="text-lg font-extrabold text-[#14171A] mb-2">سلة الطلب فارغة حالياً</h2>
+          <p className="text-xs text-slate-500 mb-6">
+            أضف أطباقك المفضلة لإتمام الطلب.
           </p>
           <button
             type="button"
             onClick={onGoToMenu}
-            className="px-7 py-3 rounded-full bg-[#2F8A16] hover:bg-[#257110] text-white text-sm font-bold shadow-[0_8px_20px_rgba(47,138,22,0.24)] cursor-pointer"
+            className="px-7 py-3 rounded-full bg-[#2F8A16] hover:bg-[#257110] text-white text-xs font-bold shadow-[0_8px_20px_rgba(47,138,22,0.24)] cursor-pointer"
           >
             تصفح المنيو
           </button>
@@ -173,33 +173,33 @@ export const CartView: React.FC<CartViewProps> = ({
   }
 
   return (
-    <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <div className="flex items-center justify-between mb-6">
+    <section className="px-4 py-4 space-y-4">
+      <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-2xl font-extrabold text-[#14171A]">سلة الطلب</h2>
-          <p className="text-xs sm:text-sm text-slate-500">
-            <span className="tabular-nums">{resolvedItems.length}</span> أصناف مختارة
+          <h2 className="text-xl font-extrabold text-[#14171A]">سلة الطلب</h2>
+          <p className="text-xs text-slate-500">
+            <span className="tabular-nums">{resolvedItems.length}</span> أصناف
           </p>
         </div>
         <button
           type="button"
           onClick={onClearCart}
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-rose-50 text-[#E11D48] hover:bg-rose-100 text-xs font-bold cursor-pointer transition-colors"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-rose-50 text-[#E11D48] hover:bg-rose-100 text-xs font-bold cursor-pointer transition-colors"
         >
           <Trash2 className="w-3.5 h-3.5" />
-          <span>إفراغ السلة</span>
+          <span>إفراغ</span>
         </button>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div className="space-y-4">
         {/* Items List */}
-        <div className="lg:col-span-7 space-y-3">
+        <div className="space-y-3">
           {resolvedItems.map((item) => (
             <div
               key={`${item.dish.id}-${item.idx}`}
-              className="bg-white rounded-[24px] p-4 border border-slate-900/[0.06] shadow-[0_8px_24px_rgba(15,23,42,0.04)] flex items-center gap-4"
+              className="bg-white rounded-[24px] p-3.5 border border-slate-900/[0.06] shadow-[0_8px_24px_rgba(15,23,42,0.04)] flex items-center gap-3.5"
             >
-              <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden shrink-0 bg-[#F4F5F7] ring-1 ring-black/5">
+              <div className="w-16 h-16 rounded-full overflow-hidden shrink-0 bg-[#F4F5F7] ring-1 ring-black/5">
                 <DishPlateImage
                   src={item.dish.image}
                   alt={item.dish.nameAr}
@@ -208,20 +208,20 @@ export const CartView: React.FC<CartViewProps> = ({
               </div>
 
               <div className="flex-1 min-w-0">
-                <h3 className="text-sm sm:text-base font-extrabold text-[#14171A] truncate">
+                <h3 className="text-sm font-extrabold text-[#14171A] truncate">
                   {item.dish.nameAr}
                 </h3>
                 {item.addons.length > 0 && (
-                  <p className="text-xs text-slate-500 truncate mt-0.5">
+                  <p className="text-[11px] text-slate-500 truncate mt-0.5">
                     إضافات: {item.addons.map((a) => a.nameAr).join(' · ')}
                   </p>
                 )}
-                <div className="mt-1.5 flex items-center gap-2">
-                  <span className="tabular-nums text-sm font-extrabold text-[#2F8A16]">
+                <div className="mt-1 flex items-center gap-2">
+                  <span className="tabular-nums text-xs font-extrabold text-[#2F8A16]">
                     {item.lineTotal.toLocaleString('en-US')} د.ع
                   </span>
-                  <span className="text-[11px] text-slate-400 tabular-nums">
-                    ({item.unitPrice.toLocaleString('en-US')} / قطعة)
+                  <span className="text-[10px] text-slate-400 tabular-nums">
+                    ({item.unitPrice.toLocaleString('en-US')})
                   </span>
                 </div>
               </div>
@@ -235,7 +235,7 @@ export const CartView: React.FC<CartViewProps> = ({
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>
-                <div className="inline-flex items-center gap-2 bg-[#F4F5F7] rounded-full p-1">
+                <div className="inline-flex items-center gap-1.5 bg-[#F4F5F7] rounded-full p-1">
                   <button
                     type="button"
                     onClick={() => onUpdateQty(item.idx, 1)}
@@ -262,7 +262,7 @@ export const CartView: React.FC<CartViewProps> = ({
         </div>
 
         {/* Order Mode & Summary */}
-        <div className="lg:col-span-5 bg-white rounded-[28px] p-5 sm:p-6 border border-slate-900/[0.06] shadow-[0_12px_32px_rgba(15,23,42,0.05)] space-y-5">
+        <div className="bg-white rounded-[28px] p-4 sm:p-5 border border-slate-900/[0.06] shadow-[0_12px_32px_rgba(15,23,42,0.05)] space-y-4">
           <div>
             <div className="text-sm font-extrabold text-[#14171A] mb-3">طريقة استلام الطلب</div>
             <div className="grid grid-cols-3 gap-1.5 p-1.5 rounded-2xl bg-[#F4F5F7]">

@@ -18,10 +18,9 @@ export const RestaurantInfoView: React.FC<RestaurantInfoViewProps> = ({
     : `https://www.instagram.com/${restaurant.instagram.replace(/^@/, '')}/`;
 
   return (
-    <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-      {/* Hero Hospitality Card */}
-      <div className="bg-white rounded-[32px] overflow-hidden shadow-[0_16px_44px_rgba(15,23,42,0.06)] border border-slate-900/[0.05] grid grid-cols-1 md:grid-cols-12 items-stretch">
-        <div className="md:col-span-5 relative min-h-[240px]">
+    <section className="px-4 py-4 space-y-4">
+      <div className="bg-white rounded-[28px] overflow-hidden shadow-[0_14px_38px_rgba(15,23,42,0.06)] border border-slate-900/[0.05]">
+        <div className="h-44 relative">
           <DishPlateImage
             src={restaurant.heroImage}
             alt={`${restaurant.nameAr} | ${restaurant.nameEn}`}
@@ -29,31 +28,28 @@ export const RestaurantInfoView: React.FC<RestaurantInfoViewProps> = ({
             className="w-full h-full object-cover"
           />
         </div>
-        <div className="md:col-span-7 p-6 sm:p-8 flex flex-col justify-between space-y-5">
-          <div className="space-y-3">
-            <div className="text-xs font-bold text-[#2F8A16] tracking-wide">
-              ALL DAY DINING · ضيافة عالمية
-            </div>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#14171A]">
+        <div className="p-5 space-y-4">
+          <div className="space-y-1.5">
+            <h2 className="text-xl font-extrabold text-[#14171A]">
               {restaurant.nameAr}{' '}
               <span className="font-editorial font-semibold text-slate-400">
                 | {restaurant.nameEn}
               </span>
             </h2>
-            <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
+            <p className="text-xs text-slate-600 leading-relaxed">
               {restaurant.aboutText}
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+          <div className="grid grid-cols-2 gap-2.5">
             <a
               href={`tel:${cleanTel}`}
-              className="flex items-center gap-3 p-4 rounded-2xl bg-[#2F8A16] text-white hover:bg-[#257110] transition-colors"
+              className="flex items-center gap-2.5 p-3 rounded-2xl bg-[#2F8A16] text-white"
             >
-              <Phone className="w-5 h-5 shrink-0" />
-              <div>
-                <div className="text-xs font-bold opacity-90">الحجز والاتصال المباشر</div>
-                <div className="tabular-nums text-sm font-extrabold" dir="ltr">
+              <Phone className="w-4 h-4 shrink-0" />
+              <div className="min-w-0">
+                <div className="text-[10px] font-bold opacity-90">اتصال وحجز</div>
+                <div className="tabular-nums text-xs font-extrabold truncate" dir="ltr">
                   {restaurant.phone}
                 </div>
               </div>
@@ -63,12 +59,12 @@ export const RestaurantInfoView: React.FC<RestaurantInfoViewProps> = ({
               href={igUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-3 p-4 rounded-2xl bg-[#F4F5F7] text-[#14171A] hover:bg-slate-200/70 transition-colors"
+              className="flex items-center gap-2.5 p-3 rounded-2xl bg-[#F4F5F7] text-[#14171A]"
             >
-              <Instagram className="w-5 h-5 shrink-0 text-[#E11D48]" />
-              <div>
-                <div className="text-xs font-bold text-slate-500">إنستغرام</div>
-                <div className="text-sm font-extrabold" dir="ltr">
+              <Instagram className="w-4 h-4 shrink-0 text-[#E11D48]" />
+              <div className="min-w-0">
+                <div className="text-[10px] font-bold text-slate-500">إنستغرام</div>
+                <div className="text-xs font-extrabold truncate" dir="ltr">
                   @{restaurant.instagram.replace(/^@/, '')}
                 </div>
               </div>
@@ -77,43 +73,45 @@ export const RestaurantInfoView: React.FC<RestaurantInfoViewProps> = ({
         </div>
       </div>
 
-      {/* Details Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className="space-y-3">
         <a
           href={restaurant.mapUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="bg-white rounded-[24px] p-5 border border-slate-900/[0.06] shadow-[0_8px_24px_rgba(15,23,42,0.04)] hover:border-[#2F8A16] transition-colors space-y-2"
+          className="flex items-center gap-3 bg-white rounded-[22px] p-4 border border-slate-900/[0.06] shadow-[0_6px_20px_rgba(15,23,42,0.04)]"
         >
-          <MapPin className="w-5 h-5 text-[#2F8A16]" />
-          <div className="text-xs font-bold text-slate-400">الموقع على الخريطة</div>
-          <div className="text-sm font-bold text-[#14171A]">{restaurant.address}</div>
+          <MapPin className="w-5 h-5 text-[#2F8A16] shrink-0" />
+          <div>
+            <div className="text-[11px] font-bold text-slate-400">الموقع</div>
+            <div className="text-xs font-bold text-[#14171A]">{restaurant.address}</div>
+          </div>
         </a>
 
-        <div className="bg-white rounded-[24px] p-5 border border-slate-900/[0.06] shadow-[0_8px_24px_rgba(15,23,42,0.04)] space-y-2">
-          <Clock className="w-5 h-5 text-[#2F8A16]" />
-          <div className="text-xs font-bold text-slate-400">ساعات العمل</div>
-          <div className="text-sm font-bold text-[#14171A]">{restaurant.workingHours}</div>
+        <div className="flex items-center gap-3 bg-white rounded-[22px] p-4 border border-slate-900/[0.06] shadow-[0_6px_20px_rgba(15,23,42,0.04)]">
+          <Clock className="w-5 h-5 text-[#2F8A16] shrink-0" />
+          <div>
+            <div className="text-[11px] font-bold text-slate-400">ساعات العمل</div>
+            <div className="text-xs font-bold text-[#14171A]">{restaurant.workingHours}</div>
+          </div>
         </div>
 
-        <div className="bg-white rounded-[24px] p-5 border border-slate-900/[0.06] shadow-[0_8px_24px_rgba(15,23,42,0.04)] space-y-2">
-          <ShieldCheck className="w-5 h-5 text-[#2F8A16]" />
-          <div className="text-xs font-bold text-slate-400">الضيافة والخدمة</div>
-          <div className="text-sm font-bold text-[#14171A]">{restaurant.hospitalityNote}</div>
+        <div className="flex items-center gap-3 bg-white rounded-[22px] p-4 border border-slate-900/[0.06] shadow-[0_6px_20px_rgba(15,23,42,0.04)]">
+          <ShieldCheck className="w-5 h-5 text-[#2F8A16] shrink-0" />
+          <div>
+            <div className="text-[11px] font-bold text-slate-400">الضيافة والخدمة</div>
+            <div className="text-xs font-bold text-[#14171A]">{restaurant.hospitalityNote}</div>
+          </div>
         </div>
       </div>
 
-      {/* Subtle Management Trigger */}
-      <div className="flex justify-end">
-        <button
-          type="button"
-          onClick={onOpenAdmin}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold text-slate-500 hover:text-[#14171A] hover:bg-white transition-colors cursor-pointer"
-        >
-          <Settings className="w-4 h-4" />
-          <span>إدارة المنيو والأسعار</span>
-        </button>
-      </div>
+      <button
+        type="button"
+        onClick={onOpenAdmin}
+        className="w-full h-11 rounded-2xl bg-white border border-slate-900/[0.06] text-xs font-bold text-slate-600 hover:text-[#14171A] inline-flex items-center justify-center gap-2 cursor-pointer"
+      >
+        <Settings className="w-4 h-4" />
+        <span>إدارة المنيو والأسعار</span>
+      </button>
     </section>
   );
 };
